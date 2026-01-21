@@ -1,8 +1,17 @@
+'use client';
+
+import { useState } from 'react';
 import Image from 'next/image';
 import { ExplanationCard } from '@/components/ui/explanation-card';
 import { CodeBlock } from '@/components/ui/code-block';
 
 export default function ImagesPage() {
+  const [loadedImages, setLoadedImages] = useState<Set<number>>(new Set());
+
+  const handleImageLoad = (index: number) => {
+    setLoadedImages(prev => new Set(prev).add(index));
+  };
+
   return (
     <div className="space-y-8">
       <div>
@@ -80,17 +89,30 @@ export default function ImagesPage() {
             Image Grid (Lazy Loading)
           </h4>
           <p className="text-sm text-gray-600 dark:text-gray-400 mb-3">
-            Scroll down - images below the fold are lazy loaded:
+            Scroll down - images below the fold are lazy loaded. Watch the loading indicators:
           </p>
+          <div className="mb-3 text-sm">
+            <span className="text-gray-700 dark:text-gray-300">
+              Images loaded: <strong className="text-blue-600 dark:text-blue-400">{loadedImages.size}/30</strong>
+            </span>
+          </div>
           <div className="grid grid-cols-3 gap-2">
-            {[1, 2, 3, 4, 5, 6].map((i) => (
+            {Array.from({ length: 30 }, (_, i) => i + 1).map((i) => (
               <div key={i} className="relative aspect-square bg-gray-100 dark:bg-gray-800 rounded-md overflow-hidden">
+                {!loadedImages.has(i) && (
+                  <div className="absolute inset-0 bg-gray-200 dark:bg-gray-700 animate-pulse flex items-center justify-center z-20">
+                    <div className="text-gray-400 dark:text-gray-500 text-sm font-medium">
+                      Loading...
+                    </div>
+                  </div>
+                )}
                 <Image
-                  src={`https://picsum.photos/200/200?random=${i}`}
+                  src={`https://picsum.photos/seed/${i}/400/400`}
                   alt={`Grid image ${i}`}
                   fill
                   className="object-cover"
                   sizes="(max-width: 768px) 33vw, 150px"
+                  onLoad={() => handleImageLoad(i)}
                 />
               </div>
             ))}
